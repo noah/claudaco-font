@@ -11,7 +11,7 @@ Usage (PowerShell or cmd.exe):
     py patch_claudaco.py "Monaco for Powerline.ttf"
 
 The default version creates a separately installable family and filename, such
-as ``Claudaco 1.229`` and ``Claudaco-1.229-Regular.ttf``.
+as ``Claudaco 1.230`` and ``Claudaco-1.230-Regular.ttf``.
 """
 
 from __future__ import annotations
@@ -146,6 +146,7 @@ EXPLICIT_CODEPOINTS = {
     0x2011,  # ‑ NON-BREAKING HYPHEN
     0x202F,  # NARROW NO-BREAK SPACE
     0x20AA,  # ₪ NEW SHEQEL SIGN
+    0x20AC,  # € EURO SIGN
     0x2139,  # ℹ INFORMATION SOURCE
     0x2190,  # ← LEFTWARDS ARROW
     0x2191,  # ↑ UPWARDS ARROW
@@ -582,6 +583,24 @@ def _build_existing_character(character: str) -> Builder:
         font.getGlyphSet()[source_name].draw(pen)
 
     return builder
+
+
+def _build_euro_sign(
+    font: TTFont, pen: TTGlyphPen, width: int, bottom: int, top: int
+) -> None:
+    """Reuse Monaco's capital C and add the euro's two horizontal bars."""
+    source_name = font.getBestCmap().get(ord("C"))
+    if source_name is None:
+        raise ValueError("Base font has no glyph for 'C'")
+    x_min, y_min, x_max, y_max = _bounds(font, source_name)
+    font.getGlyphSet()[source_name].draw(pen)
+    middle = (y_min + y_max) / 2.0
+    offset = (y_max - y_min) * 0.105
+    weight = min(width * 0.126, (y_max - y_min) * 0.10)
+    left = max(0.0, x_min - width * 0.06)
+    right = x_min + (x_max - x_min) * 0.73
+    for center in (middle - offset, middle + offset):
+        _rect(pen, left, center - weight / 2.0, right, center + weight / 2.0)
 
 
 def _build_letter_sequence(sequence: str, *, horizontal_bar: bool = False) -> Builder:
@@ -2769,6 +2788,7 @@ def _planned_builders() -> dict[int, Builder]:
         0x05F3: _build_hebrew_character(0x05F3),
         0x05F4: _build_hebrew_character(0x05F4),
         0x20AA: _build_hebrew_character(0x20AA),
+        0x20AC: _build_euro_sign,
         0x2139: _build_circled_character("i"),
         0x2190: _build_basic_arrow(0x2190),
         0x2191: _build_basic_arrow(0x2191),
@@ -3040,7 +3060,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Installed family name (default: Claudaco VERSION)",
     )
     parser.add_argument(
-        "--version", default="1.229", help="Version string (default: %(default)s)"
+        "--version", default="1.230", help="Version string (default: %(default)s)"
     )
     parser.add_argument(
         "--replace-existing",

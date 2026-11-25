@@ -179,7 +179,7 @@ class GlyphBuilderTests(unittest.TestCase):
         self.assertEqual(len(OPENCODE_ADDITIONS), 47)
         self.assertTrue(OPENCODE_ADDITIONS <= patch_claudaco.EXPLICIT_CODEPOINTS)
         self.assertTrue(OPENCODE_ADDITIONS <= patch_claudaco._planned_builders().keys())
-        self.assertEqual(len(patch_claudaco._planned_builders()), 388)
+        self.assertEqual(len(patch_claudaco._planned_builders()), 389)
 
     def test_basic_arrows_are_explicit_and_visible(self) -> None:
         self.assertTrue(BASIC_ARROWS <= patch_claudaco.EXPLICIT_CODEPOINTS)
@@ -310,11 +310,11 @@ class GlyphBuilderTests(unittest.TestCase):
             added, skipped, missing = patch_claudaco.patch_font(
                 source_path,
                 output_path,
-                family="Claudaco 1.229",
-                version="1.229",
+                family="Claudaco 1.230",
+                version="1.230",
                 replace_existing=False,
             )
-            self.assertEqual(added, 385)
+            self.assertEqual(added, 386)
             self.assertEqual(skipped, [0x03C0, 0xFB01, 0xFB02])
             self.assertEqual(missing, [])
 
@@ -416,7 +416,7 @@ class GlyphBuilderTests(unittest.TestCase):
                     )[0]
                 ),
             )
-            self.assertEqual(output["name"].getDebugName(1), "Claudaco 1.229")
+            self.assertEqual(output["name"].getDebugName(1), "Claudaco 1.230")
             self.assertEqual(
                 list(output["glyf"]["pi"].getCoordinates(output["glyf"])[0]), source_pi
             )
@@ -424,8 +424,8 @@ class GlyphBuilderTests(unittest.TestCase):
             patch_claudaco.patch_font(
                 source_path,
                 replacement_path,
-                family="Claudaco 1.229",
-                version="1.229",
+                family="Claudaco 1.230",
+                version="1.230",
                 replace_existing=True,
             )
             replacement = TTFont(replacement_path)
@@ -442,8 +442,8 @@ class GlyphBuilderTests(unittest.TestCase):
             output_path = Path(directory) / "output.ttf"
             self.build_source_font(source_path)
             patch_claudaco.patch_font(
-                source_path, output_path, family="Claudaco 1.229",
-                version="1.229", replace_existing=False,
+                source_path, output_path, family="Claudaco 1.230",
+                version="1.230", replace_existing=False,
             )
             with TTFont(output_path) as output:
                 cmap, glyf = output.getBestCmap(), output["glyf"]
@@ -480,6 +480,60 @@ class GlyphBuilderTests(unittest.TestCase):
                         glyf[cmap[ord(cyrillic)]].getCoordinates(glyf),
                         glyf[cmap[ord(latin)]].getCoordinates(glyf),
                     )
+
+    def test_euro_sign_has_two_separate_bars_and_preserves_source(self) -> None:
+        self.assertIn(0x20AC, patch_claudaco.EXPLICIT_CODEPOINTS)
+        with TemporaryDirectory() as directory:
+            source_path = Path(directory) / "source.ttf"
+            output_path = Path(directory) / "output.ttf"
+            self.build_source_font(source_path)
+            patch_claudaco.patch_font(
+                source_path, output_path, family="Claudaco 1.230",
+                version="1.230", replace_existing=False,
+            )
+            with TTFont(output_path) as output:
+                cmap, glyf = output.getBestCmap(), output["glyf"]
+                euro, letter_c = glyf[cmap[0x20AC]], glyf[cmap[ord("C")]]
+                self.assertEqual(output["hmtx"].metrics[cmap[0x20AC]][0], 1229)
+                self.assertEqual((euro.yMin, euro.yMax), (letter_c.yMin, letter_c.yMax))
+                self.assertGreaterEqual(euro.xMin, 0)
+                self.assertLessEqual(euro.xMax, 1229)
+                self.assertEqual(euro.numberOfContours, letter_c.numberOfContours + 2)
+                coordinates = list(euro.getCoordinates(glyf)[0])
+                base_coordinates = list(letter_c.getCoordinates(glyf)[0])
+                self.assertEqual(coordinates[:len(base_coordinates)], base_coordinates)
+                bars = []
+                start = len(base_coordinates)
+                for end in euro.endPtsOfContours[-2:]:
+                    xs, ys = zip(*coordinates[start:end + 1])
+                    self.assertLess(min(xs), letter_c.xMin)
+                    self.assertGreater(max(xs), letter_c.xMin)
+                    self.assertLess(max(xs), letter_c.xMax)
+                    self.assertLess(min(ys), max(ys))
+                    bars.append((min(ys), max(ys)))
+                    start = end + 1
+                self.assertLess(bars[0][1], bars[1][0])
+
+            # A donor font that already has a euro keeps its original outline.
+            with TTFont(source_path) as source:
+                c_name = source.getBestCmap()[ord("C")]
+                for table in source["cmap"].tables:
+                    if table.isUnicode():
+                        table.cmap[0x20AC] = c_name
+                source.save(source_path)
+            _, skipped, missing = patch_claudaco.patch_font(
+                source_path, output_path, family="Claudaco 1.230",
+                version="1.230", replace_existing=False,
+            )
+            self.assertIn(0x20AC, skipped)
+            self.assertEqual(missing, [])
+            with TTFont(output_path) as output:
+                euro_name = output.getBestCmap()[0x20AC]
+                self.assertEqual(euro_name, c_name)
+                self.assertEqual(
+                    list(output["glyf"][euro_name].getCoordinates(output["glyf"])[0]),
+                    base_coordinates,
+                )
 
     def test_visible_opencode_additions_have_outlines(self) -> None:
         for codepoint in OPENCODE_ADDITIONS - {0x2800}:
@@ -642,14 +696,14 @@ class GlyphBuilderTests(unittest.TestCase):
 
     def test_default_build_identity_is_versioned(self) -> None:
         self.assertEqual(
-            patch_claudaco._resolve_build_identity("1.229", None, None),
-            ("Claudaco 1.229", Path("Claudaco-1.229-Regular.ttf")),
+            patch_claudaco._resolve_build_identity("1.230", None, None),
+            ("Claudaco 1.230", Path("Claudaco-1.230-Regular.ttf")),
         )
 
     def test_build_identity_allows_explicit_overrides(self) -> None:
         self.assertEqual(
             patch_claudaco._resolve_build_identity(
-                "1.229", "Claudaco Custom", Path("custom.ttf")
+                "1.230", "Claudaco Custom", Path("custom.ttf")
             ),
             ("Claudaco Custom", Path("custom.ttf")),
         )
