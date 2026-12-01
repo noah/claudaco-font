@@ -103,7 +103,7 @@ def render_specimen(font_path: Path, output_path: Path, scale: int = 2) -> None:
     terminal_width = 42
     contents = [
         f" ⓘ Claudaco · Regular {version}",
-        " €39?  €2,400",
+        " €39?  €2,400    Info   Help   Error",
         " ❯ build --font Claudaco",
         f" ↳ {len(cmap)} Unicode mappings",
         " ◦ small circles: ∘ ◦ ⚬ ○",

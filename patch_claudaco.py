@@ -11,7 +11,7 @@ Usage (PowerShell or cmd.exe):
     py patch_claudaco.py "Monaco for Powerline.ttf"
 
 The default version creates a separately installable family and filename, such
-as ``Claudaco 1.230`` and ``Claudaco-1.230-Regular.ttf``.
+as ``Claudaco 1.231`` and ``Claudaco-1.231-Regular.ttf``.
 """
 
 from __future__ import annotations
@@ -277,6 +277,9 @@ EXPLICIT_CODEPOINTS = {
     0x2B2A,  # ⬪ BLACK SMALL LOZENGE
     0xE0B0,  # Powerline right hard divider (expected in base font)
     0xE0B2,  # Powerline left hard divider (expected in base font)
+    0xE783,  # Microsoft Error: circled exclamation mark (private use)
+    0xE897,  # Microsoft Help: question mark (private use)
+    0xE946,  # Microsoft Info: circled i (private use)
     0xF0A7,  # Private-use square bullet
     0xF0B7,  # Private-use bullet
     *LATIN_EXTENDED_D_LIGATURES,
@@ -2894,6 +2897,9 @@ def _planned_builders() -> dict[int, Builder]:
         0x2B25: _build_polygon_symbol(0x2B25),
         0x2B29: _build_polygon_symbol(0x2B29),
         0x2B2A: _build_polygon_symbol(0x2B2A),
+        0xE783: _build_circled_character("!"),
+        0xE897: _build_existing_character("?"),
+        0xE946: _build_circled_character("i"),
         0xF0A7: _build_very_small_square,
         0xF0B7: _build_bullet,
         0xFFFD: _build_replacement_character,
@@ -3060,7 +3066,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Installed family name (default: Claudaco VERSION)",
     )
     parser.add_argument(
-        "--version", default="1.230", help="Version string (default: %(default)s)"
+        "--version", default="1.231", help="Version string (default: %(default)s)"
     )
     parser.add_argument(
         "--replace-existing",

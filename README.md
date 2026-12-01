@@ -70,7 +70,7 @@ Claudaco exists for a specific reason: Monaco has a compact, highly readable pro
 
 ## What Claudaco is
 
-Claudaco 1.230 is built from a user-supplied copy of **Monaco for Powerline 2.0**. The patch adds 386 glyphs while preserving Monaco’s original character metrics and the Powerline separators already present in the source font.
+Claudaco 1.231 is built from a user-supplied copy of **Monaco for Powerline 2.0**. The patch adds 389 glyphs while preserving Monaco’s original character metrics and the Powerline separators already present in the source font.
 
 The added symbols are not copied from a second donor font. `patch_claudaco.py` constructs them from geometric TrueType outlines. Circled letters and digits reuse the source font’s own alphanumeric forms inside newly drawn circles. This keeps the additions visually related to the underlying Monaco face and avoids mixing unrelated font designs.
 
@@ -86,9 +86,9 @@ Claudaco is also not a complete Nerd Font. It deliberately adds a focused termin
 
 ### Full-page font specimen
 
-This specimen is rendered directly from **Claudaco 1.230**. It includes pangrams, a terminal panel, Greek and Hebrew alphabets, Greek and Cyrillic font-style labels, mathematical expressions, and all **766 Unicode mappings**, each labeled with its hexadecimal code point. Space characters and the blank Braille cell are labeled in the chart.
+This specimen is rendered directly from **Claudaco 1.231**. It includes pangrams, a terminal panel, Greek and Hebrew alphabets, Greek and Cyrillic font-style labels, mathematical expressions, and all **769 Unicode mappings**, each labeled with its hexadecimal code point. Space characters and the blank Braille cell are labeled in the chart.
 
-[![Full-page Claudaco 1.230 specimen with pangrams, terminal examples, and the complete Unicode character chart](docs/claudaco-specimen.png)](docs/claudaco-specimen.png)
+[![Full-page Claudaco 1.231 specimen with pangrams, terminal examples, and the complete Unicode character chart](docs/claudaco-specimen.png)](docs/claudaco-specimen.png)
 
 [Open the full-resolution specimen](docs/claudaco-specimen.png) to inspect individual glyphs.
 
@@ -156,6 +156,18 @@ U+FFFD  �  REPLACEMENT CHARACTER
 `∘`, `◦`, and `⚬` are hollow circles with progressively larger diameters, all smaller than `○`. The white bullet `◦` shares the vertical center of Monaco's `•`; the ring operator `∘` and medium small white circle `⚬` align with Claudaco's other circle symbols.
 
 `U+FFFD` uses the conventional outlined-diamond form with Monaco's own question mark fitted inside.
+
+### Microsoft interface icons
+
+Claudaco 1.231 adds three private-use mappings from Microsoft's [Segoe MDL2 Assets icon reference](https://learn.microsoft.com/en-us/windows/apps/design/iconography/segoe-ui-symbol-font):
+
+```text
+U+E783    Error — circled exclamation mark
+U+E897    Help — question mark
+U+E946    Info — circled lowercase i
+```
+
+These names belong to Microsoft's icon convention; Unicode does not assign names or universal meanings to these private-use code points. Claudaco draws its own circles around Monaco's `!` and `i`, and reuses Monaco's `?` for Help. Info matches the existing `U+24D8 ⓘ CIRCLED LATIN SMALL LETTER I` and `U+2139 ℹ INFORMATION SOURCE` outlines. All three icons retain the standard 1,229-unit cell width, and an input font's existing mappings are preserved by default.
 
 ### Latin ligatures
 
@@ -231,7 +243,7 @@ Shared letter shapes reuse Monaco's Latin outlines; the other forms use scaled s
 
 ### Currency signs
 
-Claudaco 1.230 adds the euro sign used in amounts such as `€39` and `€2,400`:
+Claudaco 1.230 added the euro sign used in amounts such as `€39` and `€2,400`:
 
 ```text
 U+20AC  €  EURO SIGN
@@ -340,14 +352,14 @@ The `E0xx` assignments are Private Use Area conventions rather than standardized
 ## Font metadata
 
 ```text
-Family name:       Claudaco 1.230
+Family name:       Claudaco 1.231
 Style:             Regular
-Full name:         Claudaco 1.230 Regular
-PostScript name:   Claudaco1230-Regular
-Version:           1.230
+Full name:         Claudaco 1.231 Regular
+PostScript name:   Claudaco1231-Regular
+Version:           1.231
 Format:            TrueType outlines
-Glyph count:       779
-Unicode mappings:  766
+Glyph count:       782
+Unicode mappings:  769
 Advance width:     1229 units for every glyph
 Embedded bitmaps:  None
 ```
@@ -366,7 +378,7 @@ python -m pip install -r requirements.txt
 python patch_claudaco.py "Monaco for Powerline.ttf"
 ```
 
-The generated `Claudaco-1.230-Regular.ttf` remains on your machine and is ignored by Git. Both its filename and installed family include the version so Windows treats future releases as separate fonts instead of reusing a cached family. After each successful default CLI build, `Claudaco-Regular.ttf` is atomically updated as a relative symlink to the generated versioned file; an explicit `--output` leaves that pointer unchanged.
+The generated `Claudaco-1.231-Regular.ttf` remains on your machine and is ignored by Git. Both its filename and installed family include the version so Windows treats future releases as separate fonts instead of reusing a cached family. After each successful default CLI build, `Claudaco-Regular.ttf` is atomically updated as a relative symlink to the generated versioned file; an explicit `--output` leaves that pointer unchanged.
 
 ### Regenerate the specimen
 
@@ -374,7 +386,7 @@ The README specimen is a PNG, so it displays Claudaco even when the font is not 
 
 ```shell
 python -m pip install -r requirements-specimen.txt
-python render_specimen.py Claudaco-1.230-Regular.ttf
+python render_specimen.py Claudaco-1.231-Regular.ttf
 ```
 
 The renderer writes `docs/claudaco-specimen.png`, deriving the version, counts, and character chart from the supplied font. Omit the font argument to use `Claudaco-Regular.ttf`. Pillow is required only for specimen rendering.
@@ -384,7 +396,7 @@ The renderer writes `docs/claudaco-specimen.png`, deriving the version, counts, 
 After building the font, compare it with any OpenCode checkout:
 
 ```shell
-python audit_opencode_glyphs.py /path/to/opencode Claudaco-1.230-Regular.ttf
+python audit_opencode_glyphs.py /path/to/opencode Claudaco-1.231-Regular.ttf
 ```
 
 The audit conservatively scans every non-ASCII code point in OpenCode's terminal-owned UI and CLI source directories, reports uncovered mappings or empty visible outlines with source locations, and exits unsuccessfully on a gap. The intentional CJK text in OpenCode's terminal demo is excluded only while it remains confined to that demo because it should use normal font fallback.
@@ -398,40 +410,40 @@ py .\patch_claudaco.py ".\Monaco for Powerline.ttf"
 
 ## Install on Windows
 
-1. Right-click `Claudaco-1.230-Regular.ttf` and select **Install for all users**.
-2. Select **Claudaco 1.230** as the font face in the terminal or editor.
+1. Right-click `Claudaco-1.231-Regular.ttf` and select **Install for all users**.
+2. Select **Claudaco 1.231** as the font face in the terminal or editor.
 3. Fully close and reopen the application so Windows loads the new font family.
 
 If an application still shows squares, verify that it is actually using Claudaco rather than a similarly named Monaco font. Some applications also keep their own font caches until every window and background process has exited.
 
 ### Versioned families avoid stale installations
 
-Claudaco defaults to a unique family for every release. The standard build command for version 1.230 is equivalent to:
+Claudaco defaults to a unique family for every release. The standard build command for version 1.231 is equivalent to:
 
 ```powershell
 py .\patch_claudaco.py ".\Monaco for Powerline.ttf" `
-  -o ".\Claudaco-1.230-Regular.ttf" `
-  --family "Claudaco 1.230" `
-  --version "1.230"
+  -o ".\Claudaco-1.231-Regular.ttf" `
+  --family "Claudaco 1.231" `
+  --version "1.231"
 ```
 
 This creates a separate family with these identifiers:
 
 ```text
-Family name:      Claudaco 1.230
-Full name:        Claudaco 1.230 Regular
-PostScript name:  Claudaco1230-Regular
+Family name:      Claudaco 1.231
+Full name:        Claudaco 1.231 Regular
+PostScript name:  Claudaco1231-Regular
 ```
 
 For Windows Terminal, the corresponding profile setting is:
 
 ```json
 "font": {
-  "face": "Claudaco 1.230"
+  "face": "Claudaco 1.231"
 }
 ```
 
-An older **Claudaco** entry can remain installed or hidden; it does not conflict with **Claudaco 1.230**. A **Hide**-only entry is commonly a system-wide installation that the current user cannot remove through Settings. If removal is still desirable, close every application using the font and open the legacy Fonts control panel with `shell:fonts`; an administrator may be able to delete it there. Per-user fonts live under `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, while all-user fonts live under `C:\Windows\Fonts`. Leaving the old family alone is safer than manually deleting font files or registry entries.
+An older **Claudaco** entry can remain installed or hidden; it does not conflict with **Claudaco 1.231**. A **Hide**-only entry is commonly a system-wide installation that the current user cannot remove through Settings. If removal is still desirable, close every application using the font and open the legacy Fonts control panel with `shell:fonts`; an administrator may be able to delete it there. Per-user fonts live under `%LOCALAPPDATA%\Microsoft\Windows\Fonts`, while all-user fonts live under `C:\Windows\Fonts`. Leaving the old family alone is safer than manually deleting font files or registry entries.
 
 ## Patcher options
 
