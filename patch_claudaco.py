@@ -11,7 +11,7 @@ Usage (PowerShell or cmd.exe):
     py patch_claudaco.py "Monaco for Powerline.ttf"
 
 The default version creates a separately installable family and filename, such
-as ``Claudaco 1.231`` and ``Claudaco-1.231-Regular.ttf``.
+as ``Claudaco 1.232`` and ``Claudaco-1.232-Regular.ttf``.
 """
 
 from __future__ import annotations
@@ -254,6 +254,10 @@ EXPLICIT_CODEPOINTS = {
     0x26A0,  # ⚠ WARNING SIGN
     0x26AC,  # ⚬ MEDIUM SMALL WHITE CIRCLE
     0x2731,  # ✱ HEAVY ASTERISK
+    0x2732,  # ✲ OPEN CENTRE ASTERISK
+    0x2733,  # ✳ EIGHT SPOKED ASTERISK
+    0x273A,  # ✺ SIXTEEN POINTED ASTERISK
+    0x273B,  # ✻ TEARDROP-SPOKED ASTERISK
     *range(0x276C, 0x2772),  # ❬–❱ ANGLE BRACKET ORNAMENTS
     0x27E8,  # ⟨ MATHEMATICAL LEFT ANGLE BRACKET
     0x27E9,  # ⟩ MATHEMATICAL RIGHT ANGLE BRACKET
@@ -2456,6 +2460,40 @@ def _build_heavy_asterisk(
         _stroke_segment(pen, cx - dx, cy - dy, cx + dx, cy + dy, weight)
 
 
+def _build_asterisk_variant(codepoint: int) -> Builder:
+    def build(font: TTFont, pen: TTGlyphPen, width: int, bottom: int, top: int) -> None:
+        cx, cy = width / 2, bottom + (top - bottom) * 0.42
+        radius = width * 0.38
+        if codepoint == 0x273B:
+            # Six tapered, rounded teardrops radiate from the centre.
+            for i in range(6):
+                angle = math.pi / 2 + i * math.pi / 3
+                ux, uy = math.cos(angle), math.sin(angle)
+                nx, ny = -uy, ux
+                pen.moveTo((cx, cy))
+                pen.qCurveTo((cx + ux * radius * 0.62 + nx * radius * 0.34,
+                             cy + uy * radius * 0.62 + ny * radius * 0.34),
+                            (cx + ux * radius, cy + uy * radius))
+                pen.qCurveTo((cx + ux * radius * 0.62 - nx * radius * 0.34,
+                             cy + uy * radius * 0.62 - ny * radius * 0.34), (cx, cy))
+                pen.closePath()
+            return
+        count = {0x2732: 6, 0x2733: 8, 0x273A: 16}[codepoint]
+        inner = radius * (0.34 if codepoint == 0x273A else 0.23)
+        points = []
+        for i in range(count * 2):
+            angle = math.pi / 2 + i * math.pi / count
+            r = radius if i % 2 == 0 else inner
+            points.append((cx + r * math.cos(angle), cy + r * math.sin(angle)))
+        if codepoint == 0x2732:
+            hole = [(cx + radius * 0.13 * math.cos(2 * math.pi * i / 12),
+                     cy + radius * 0.13 * math.sin(2 * math.pi * i / 12)) for i in range(12)]
+            _polygon_ring(pen, points, hole)
+        else:
+            _polygon(pen, points)
+    return build
+
+
 def _build_clockwise_arrow(
     font: TTFont, pen: TTGlyphPen, width: int, bottom: int, top: int
 ) -> None:
@@ -2882,6 +2920,7 @@ def _planned_builders() -> dict[int, Builder]:
         0x26A0: _build_warning,
         0x26AC: _build_circle_symbol(0x26AC),
         0x2731: _build_heavy_asterisk,
+        **{cp: _build_asterisk_variant(cp) for cp in (0x2732, 0x2733, 0x273A, 0x273B)},
         0x276C: _build_angle_bracket(0x276C),
         0x276D: _build_angle_bracket(0x276D),
         0x276E: _build_angle_bracket(0x276E),
@@ -3066,7 +3105,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Installed family name (default: Claudaco VERSION)",
     )
     parser.add_argument(
-        "--version", default="1.231", help="Version string (default: %(default)s)"
+        "--version", default="1.232", help="Version string (default: %(default)s)"
     )
     parser.add_argument(
         "--replace-existing",

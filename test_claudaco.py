@@ -65,6 +65,8 @@ OPENCODE_ADDITIONS = {
     0x2B2A,
 }
 
+ASTERISK_ADDITIONS = {0x2732, 0x2733, 0x273A, 0x273B}
+
 BASIC_ARROWS = set(range(0x2190, 0x219A))
 WAVE_ZIGZAG_ARROWS = {0x219C, 0x219D, 0x21AD, 0x21AF}
 BENT_CORNER_HOOK_ARROWS = {0x21A9, 0x21AA, *range(0x21B0, 0x21B6)}
@@ -179,7 +181,15 @@ class GlyphBuilderTests(unittest.TestCase):
         self.assertEqual(len(OPENCODE_ADDITIONS), 47)
         self.assertTrue(OPENCODE_ADDITIONS <= patch_claudaco.EXPLICIT_CODEPOINTS)
         self.assertTrue(OPENCODE_ADDITIONS <= patch_claudaco._planned_builders().keys())
-        self.assertEqual(len(patch_claudaco._planned_builders()), 392)
+        self.assertEqual(len(patch_claudaco._planned_builders()), 396)
+
+    def test_asterisk_additions(self):
+        self.assertTrue(ASTERISK_ADDITIONS <= patch_claudaco.EXPLICIT_CODEPOINTS)
+        self.assertTrue(ASTERISK_ADDITIONS <= patch_claudaco._planned_builders().keys())
+        for codepoint in ASTERISK_ADDITIONS:
+            pen = TTGlyphPen(None)
+            patch_claudaco._planned_builders()[codepoint](None, pen, 1229, -512, 2048)
+            self.assertGreater(pen.glyph().numberOfContours, 0)
 
     def test_basic_arrows_are_explicit_and_visible(self) -> None:
         self.assertTrue(BASIC_ARROWS <= patch_claudaco.EXPLICIT_CODEPOINTS)
@@ -314,7 +324,7 @@ class GlyphBuilderTests(unittest.TestCase):
                 version="1.231",
                 replace_existing=False,
             )
-            self.assertEqual(added, 389)
+            self.assertEqual(added, 393)
             self.assertEqual(skipped, [0x03C0, 0xFB01, 0xFB02])
             self.assertEqual(missing, [])
 
